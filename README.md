@@ -93,3 +93,5 @@ docker-compose up -d --build
 - **ผู้จัดการ (Manager):** Username: `manager_lek` / Password: `1234` / PIN: `5678`
 - **ช่างตรวจซ่อม (Technician):** Username: `tech_somchai` / Password: `1234` / PIN: `1111`
 - **แคชเชียร์ (Cashier):** Username: `cashier_somying` / Password: `1234` / PIN: `2222`
+#   W A R A Y U T - 0 1  
+ 
