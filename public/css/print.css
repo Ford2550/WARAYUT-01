@@ -1,0 +1,373 @@
+/* ==========================================================================
+   Receipt & Workshop Slip Print Stylesheet
+   Supports A5 Official Invoice, Standard 80mm & 58mm ESC/POS Roll Printing
+   ========================================================================== */
+
+@media print {
+  /* Hide all app chrome, sidebars, headers, modals overlay background */
+  body * {
+    visibility: hidden;
+  }
+
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Make only the print container visible */
+  #printable-thermal-receipt,
+  #printable-thermal-receipt *,
+  #job-slip-print-wrapper,
+  #job-slip-print-wrapper *,
+  #printable-inventory-sheet,
+  #printable-inventory-sheet *,
+  #printable-pnl-sheet,
+  #printable-pnl-sheet *,
+  #printable-quotation-sheet,
+  #printable-quotation-sheet *,
+  #printable-barcode-sheet,
+  #printable-barcode-sheet * {
+    visibility: visible;
+  }
+
+  #printable-thermal-receipt,
+  #job-slip-print-wrapper,
+  #printable-inventory-sheet,
+  #printable-pnl-sheet,
+  #printable-quotation-sheet,
+  #printable-barcode-sheet {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    color: #000000;
+    background: #ffffff;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  /* Inventory Audit Sheet Print Layout */
+  .inventory-sheet-sheet {
+    width: 100% !important;
+    max-width: 100% !important;
+    font-family: 'Sarabun', 'Prompt', -apple-system, sans-serif !important;
+    font-size: 8.5pt !important;
+    line-height: 1.25 !important;
+    color: #000000 !important;
+    background: #ffffff !important;
+    padding: 2mm 0 !important;
+  }
+
+  .inv-print-header {
+    border-bottom: 2px solid #000000 !important;
+    padding-bottom: 2mm !important;
+    margin-bottom: 2.5mm !important;
+    display: flex !important;
+    justify-content: space-between !important;
+  }
+
+  .inv-print-title {
+    font-size: 13pt !important;
+    font-weight: bold !important;
+  }
+
+  .inv-print-summary-bar {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 2mm !important;
+    background: #f1f5f9 !important;
+    border: 1px solid #000000 !important;
+    padding: 1.5mm 2mm !important;
+    margin-bottom: 2.5mm !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    font-size: 8pt !important;
+  }
+
+  .inv-audit-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin-bottom: 3mm !important;
+  }
+
+  .inv-audit-table th {
+    background: #e2e8f0 !important;
+    border: 1px solid #000000 !important;
+    padding: 1.5mm 1mm !important;
+    font-size: 8pt !important;
+    font-weight: bold !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .inv-audit-table td {
+    border: 1px solid #000000 !important;
+    padding: 1.2mm 1.5mm !important;
+    font-size: 8pt !important;
+  }
+
+  .count-box-print {
+    border: 1px dashed #000000 !important;
+    height: 16px !important;
+    width: 48px !important;
+    margin: 0 auto !important;
+  }
+
+  .inv-signatures-row {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 15mm !important;
+    margin-top: 5mm !important;
+    text-align: center !important;
+    font-size: 8pt !important;
+  }
+
+  /* A5 Official Sheet Layout */
+  .receipt-a5 {
+    width: 100% !important;
+    max-width: 138mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    font-family: 'Sarabun', 'Prompt', -apple-system, sans-serif !important;
+    font-size: 9pt !important;
+    line-height: 1.25 !important;
+    color: #000000 !important;
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  .a5-header-grid {
+    display: grid !important;
+    grid-template-columns: 1.2fr 0.8fr !important;
+    gap: 4mm !important;
+    border-bottom: 1.5px solid #000000 !important;
+    padding-bottom: 2mm !important;
+    margin-bottom: 2mm !important;
+  }
+
+  .a5-store-title {
+    font-size: 12pt !important;
+    font-weight: bold !important;
+  }
+
+  .a5-store-branch {
+    font-size: 8.5pt !important;
+    color: #333333 !important;
+  }
+
+  .a5-store-text {
+    font-size: 8pt !important;
+  }
+
+  .a5-doc-title {
+    font-size: 11pt !important;
+    font-weight: bold !important;
+    text-align: right !important;
+  }
+
+  .a5-doc-subtitle {
+    font-size: 7.5pt !important;
+    text-align: right !important;
+    color: #444444 !important;
+    margin-bottom: 1.5mm !important;
+  }
+
+  .a5-meta-table {
+    font-size: 8pt !important;
+  }
+
+  .a5-meta-table .meta-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    padding: 0.5mm 0 !important;
+  }
+
+  .a5-cust-vehicle-card {
+    border: 1px solid #000000 !important;
+    padding: 1.5mm 2mm !important;
+    margin: 1.5mm 0 !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 2mm !important;
+    font-size: 8pt !important;
+  }
+
+  .col-heading {
+    font-weight: bold !important;
+    border-bottom: 0.5px solid #000000 !important;
+    padding-bottom: 0.5mm !important;
+    margin-bottom: 1mm !important;
+    font-size: 8.5pt !important;
+  }
+
+  .a5-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin: 1.5mm 0 !important;
+  }
+
+  .a5-table th {
+    background: #f1f5f9 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    border: 1px solid #000000 !important;
+    padding: 1mm 1.5mm !important;
+    font-size: 8.5pt !important;
+    font-weight: bold !important;
+  }
+
+  .a5-table td {
+    border: 1px solid #000000 !important;
+    padding: 1mm 1.5mm !important;
+    font-size: 8pt !important;
+  }
+
+  .a5-summary-grid {
+    display: grid !important;
+    grid-template-columns: 1.1fr 0.9fr !important;
+    gap: 2mm !important;
+    margin-top: 1.5mm !important;
+  }
+
+  .baht-text-box {
+    border: 1px dashed #000000 !important;
+    padding: 1mm 1.5mm !important;
+    font-size: 8pt !important;
+    background: #f8fafc !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .baht-text-content {
+    font-weight: bold !important;
+    font-size: 8.5pt !important;
+  }
+
+  .a5-payment-info-box {
+    font-size: 8pt !important;
+    margin-top: 1mm !important;
+  }
+
+  .a5-warranty-badge-box {
+    border: 1px solid #000000 !important;
+    padding: 1mm 1.5mm !important;
+    font-size: 7.5pt !important;
+    margin-top: 1.5mm !important;
+  }
+
+  .a5-summary-right .calc-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    font-size: 8pt !important;
+    padding: 0.5mm 0 !important;
+  }
+
+  .calc-row-grand-total {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    background: #0f172a !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    padding: 1.5mm 2mm !important;
+    margin-top: 1mm !important;
+    border-radius: 2px !important;
+  }
+
+  .calc-row-grand-total .grand-label {
+    font-size: 8.5pt !important;
+    font-weight: bold !important;
+    color: #ffffff !important;
+  }
+
+  .calc-row-grand-total .grand-val {
+    font-size: 11pt !important;
+    font-weight: bold !important;
+    color: #ffffff !important;
+  }
+
+  .a5-signatures-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 6mm !important;
+    margin-top: 4mm !important;
+    text-align: center !important;
+    font-size: 8pt !important;
+  }
+
+  .sig-title {
+    margin-top: 1mm !important;
+    font-weight: 500 !important;
+  }
+
+  .sig-date {
+    font-size: 7.5pt !important;
+    color: #444444 !important;
+  }
+
+  .a5-footer-text {
+    text-align: center !important;
+    font-size: 7.5pt !important;
+    margin-top: 2mm !important;
+    color: #555555 !important;
+  }
+
+  /* 80mm roll width defaults */
+  .thermal-receipt.paper-80mm {
+    width: 72mm !important;
+    max-width: 72mm !important;
+    font-size: 10pt !important;
+    line-height: 1.25 !important;
+    font-family: 'Courier New', Courier, monospace, 'Sarabun', sans-serif !important;
+  }
+
+  /* 58mm roll width defaults */
+  .thermal-receipt.paper-58mm {
+    width: 48mm !important;
+    max-width: 48mm !important;
+    font-size: 8.5pt !important;
+    line-height: 1.2 !important;
+    font-family: 'Courier New', Courier, monospace, 'Sarabun', sans-serif !important;
+  }
+
+  .receipt-header-center {
+    text-align: center;
+    margin-bottom: 3mm;
+  }
+
+  .receipt-divider {
+    border-top: 1px dashed #000000;
+    margin: 2mm 0;
+  }
+
+  .receipt-double-divider {
+    border-top: 2px dashed #000000;
+    margin: 2mm 0;
+  }
+
+  .receipt-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .receipt-table th, .receipt-table td {
+    padding: 1mm 0;
+  }
+
+  .warranty-box-receipt {
+    border: 1px solid #000000;
+    padding: 2mm;
+    margin-top: 3mm;
+    font-size: 8pt;
+  }
+
+  @page {
+    margin: 5mm 6mm;
+    size: A5 portrait;
+  }
+}

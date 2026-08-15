@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบ POS & ศูนย์บริการซ่อมครบวงจร | Workshop & Retail POS</title>
+  
+  <!-- Google Fonts: Sarabun & Prompt for clean Thai typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&family=Libre+Barcode+39&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+  
+  <!-- Local High-Performance QRCode.js Library for Offline & Real-time PromptPay QR codes -->
+  <script src="js/qrcode.min.js"></script>
+
+  <!-- Html5Qrcode Library for Mobile & Webcam Barcode Scanning -->
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+  <!-- ========================================================= -->
+  <!-- FULLSCREEN LOGIN & LOCK SCREEN (AUTHENTICATION VIEW)      -->
+  <!-- ========================================================= -->
+  <div id="view-login" class="login-overlay-container" style="display:none;">
+    <div class="login-card-box">
+      <div class="login-header-banner">
+        <img id="login-logo-img" class="login-logo-img" alt="Logo" style="display:none;">
+        <h2 id="login-store-title">DDservice</h2>
+        <p>ระบบ POS & ศูนย์บริการซ่อมครบวงจร (กรุณาเข้าสู่ระบบ)</p>
+      </div>
+
+      <div class="login-body-content">
+        <!-- Login Method Tab Switcher -->
+        <div class="login-tab-switcher">
+          <button type="button" class="btn-login-tab active" id="tab-login-pwd">🔤 รหัสผ่าน (Password)</button>
+          <button type="button" class="btn-login-tab" id="tab-login-pin">🔢 รหัส PIN ด่วน</button>
+        </div>
+
+        <!-- Mode 1: Username & Password -->
+        <form id="form-login-pwd">
+          <div class="form-group mb-3">
+            <label>ชื่อผู้ใช้งาน (Username)</label>
+            <input type="text" id="login-username" class="form-control" placeholder="เช่น admin หรือ cashier_somying" required autofocus>
+          </div>
+          <div class="form-group mb-4">
+            <label>รหัสผ่าน (Password)</label>
+            <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+          </div>
+          <div id="login-error-pwd" class="text-danger mb-3 text-center" style="display:none; font-size:13px;"></div>
+          <button type="submit" class="btn-primary btn-lg" style="width:100%;">
+            🔓 เข้าสู่ระบบ (Sign In)
+          </button>
+        </form>
+
+        <!-- Mode 2: Quick PIN Keypad -->
+        <div id="panel-login-pin" style="display:none;">
+          <p class="text-center text-muted" style="font-size:12px; margin-bottom:6px;">กดรหัส PIN 4 หลักของพนักงาน หรือผู้จัดการ</p>
+          <div class="pin-display-dots" id="pin-dots-container">
+            <span class="pin-dot" id="pdot-1"></span>
+            <span class="pin-dot" id="pdot-2"></span>
+            <span class="pin-dot" id="pdot-3"></span>
+            <span class="pin-dot" id="pdot-4"></span>
+          </div>
+
+          <div class="login-pin-keypad">
+            <button type="button" class="btn-pin-digit" data-digit="1">1</button>
+            <button type="button" class="btn-pin-digit" data-digit="2">2</button>
+            <button type="button" class="btn-pin-digit" data-digit="3">3</button>
+            <button type="button" class="btn-pin-digit" data-digit="4">4</button>
+            <button type="button" class="btn-pin-digit" data-digit="5">5</button>
+            <button type="button" class="btn-pin-digit" data-digit="6">6</button>
+            <button type="button" class="btn-pin-digit" data-digit="7">7</button>
+            <button type="button" class="btn-pin-digit" data-digit="8">8</button>
+            <button type="button" class="btn-pin-digit" data-digit="9">9</button>
+            <button type="button" class="btn-pin-digit text-danger" id="btn-pin-clear" style="font-size:15px;">ลบ</button>
+            <button type="button" class="btn-pin-digit" data-digit="0">0</button>
+            <button type="button" class="btn-pin-digit text-success" id="btn-pin-submit" style="font-size:15px;">ตกลง</button>
+          </div>
+          <div id="login-error-pin" class="text-danger mt-3 text-center" style="display:none; font-size:13px;"></div>
+        </div>
+
+        <div style="margin-top: 16px; text-align:center; font-size: 11.5px; color: #64748b;">
+          <span>💡 เข้าใช้งานครั้งแรก บัญชีแอดมิน: <b>admin</b> / รหัสผ่าน: <b>1234</b> (PIN: <b>1234</b>)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MAIN APPLICATION LAYOUT                                  -->
+  <!-- ========================================================= -->
+  <div id="app" class="app-container">
+    <!-- Navigation Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <img id="sidebar-logo-img" alt="Logo" style="max-height:40px; max-width:50px; object-fit:contain; display:none; margin-right:8px; border-radius:4px;">
+        <div class="brand-icon" id="sidebar-default-icon">🔧</div>
+        <div class="brand-info">
+          <h2 id="sidebar-store-name">DDservice</h2>
+          <span class="badge badge-primary">POS & Workshop</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="pos" id="nav-pos">
+          <span class="nav-icon">🛒</span>
+          <span class="nav-label">ขายหน้าร้าน (POS)</span>
+        </button>
+        <button class="nav-item" data-tab="repairs" id="nav-repairs">
+          <span class="nav-icon">🚗</span>
+          <span class="nav-label">ระบบงานซ่อม</span>
+          <span class="nav-badge" id="badge-active-repairs">0</span>
+        </button>
+        <button class="nav-item" data-tab="documents" id="nav-documents">
+          <span class="nav-icon">📄</span>
+          <span class="nav-label">เอกสาร & การเงิน</span>
+        </button>
+        <button class="nav-item" data-tab="inventory" id="nav-inventory">
+          <span class="nav-icon">📦</span>
+          <span class="nav-label">คลังสินค้า & อะไหล่</span>
+          <span class="nav-badge alert" id="badge-low-stock" style="display:none;">0</span>
+        </button>
+        <button class="nav-item" data-tab="crm" id="nav-crm">
+          <span class="nav-icon">👥</span>
+          <span class="nav-label">ลูกค้าสัมพันธ์ (CRM)</span>
+        </button>
+        <button class="nav-item" data-tab="reports" id="nav-reports">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">รายงาน & งบการเงิน</span>
+        </button>
+        <button class="nav-item" data-tab="settings" id="nav-settings">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label">พนักงาน & ตั้งค่า</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile-widget">
+          <div class="avatar" id="current-user-avatar">👤</div>
+          <div class="user-meta">
+            <span class="user-name" id="current-user-name">วรายุทธ (Admin)</span>
+            <span class="user-role" id="current-user-role">ผู้ดูแลระบบ</span>
+          </div>
+          <button type="button" class="btn-outline btn-xs" id="btn-logout-sidebar" title="ออกจากระบบ" style="padding:4px 6px;">
+            🚪 ออก
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-wrapper">
+      <!-- Top App Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebar-toggle" class="btn-icon mobile-only" title="เมนู">☰</button>
+          <img id="navbar-logo-img" alt="Logo" style="max-height:36px; max-width:80px; object-fit:contain; display:none; margin-right:8px; border-radius:4px;">
+          <div class="page-title-box">
+            <h1 id="page-title">ระบบขายหน้าร้าน (POS Checkout)</h1>
+            <p id="page-subtitle" class="page-subtitle">สแกนบาร์โค้ด หรือ ดึงบิลงานซ่อมมาคิดเงิน [F2]</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="header-indicator">
+            <span class="pulse-dot"></span>
+            <span id="live-clock">12:00:00</span>
+          </div>
+          <button type="button" id="btn-sound-toggle" class="btn-secondary btn-sm" title="เปิด/ปิดเสียงระบบ">
+            <span id="sound-icon">🔊</span> เสียง: <span id="sound-status">เปิด</span>
+          </button>
+          <button type="button" id="btn-quick-new-job" class="btn-primary btn-sm">
+            <span>+</span> เปิดใบสั่งซ่อมด่วน
+          </button>
+          <button type="button" id="btn-logout-topbar" class="btn-outline btn-sm text-danger" title="ออกจากระบบ">
+            <span>🚪</span> ออกจากระบบ
+          </button>
+        </div>
+      </header>
+
+      <!-- View Containers -->
+      <div class="view-content">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: POS CHECKOUT & JOB BILLING ENGINE                 -->
+        <!-- ========================================================= -->
+        <section id="view-pos" class="tab-view active">
+          <div class="pos-layout">
+            <!-- Left: Catalog & Linked Job Selector -->
+            <div class="pos-catalog-section">
+              <!-- Mode Selection Bar -->
+              <div class="pos-mode-bar">
+                <div class="mode-toggle-group">
+                  <button class="mode-btn active" id="btn-mode-retail">🛒 ขายปลีกทั่วไป / หน้าร้าน</button>
+                  <button class="mode-btn" id="btn-mode-repair">🔧 ดึงบิลงานซ่อมมาคิดเงิน <span class="badge badge-success" id="ready-jobs-badge">0</span></button>
+                </div>
+              </div>
+
+              <!-- Unbilled Job Order Selector (Visible in Repair Mode) -->
+              <div id="repair-job-selector-panel" class="repair-job-selector-card" style="display: none;">
+                <div class="card-header-flex">
+                  <div>
+                    <h3>🚗 เลือกงานซ่อมที่เสร็จแล้วเพื่อออกบิล</h3>
+                    <p class="text-muted">ดึงรายการอะไหล่ที่เบิกและค่าแรงช่างมาลงบิลชำระเงินอัตโนมัติ</p>
+                  </div>
+                  <button type="button" class="btn-secondary btn-sm" id="btn-refresh-unbilled-jobs">🔄 รีเฟรช</button>
+                </div>
+                <div id="unbilled-jobs-grid" class="unbilled-jobs-grid">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+
+              <!-- Barcode Scanner Search & Category Filter -->
+              <div class="catalog-filter-bar">
+                <div class="search-input-group flex-1">
+                  <span class="search-icon">🔍</span>
+                  <input type="text" id="pos-search-input" placeholder="สแกนบาร์โค้ด หรือพิมพ์ชื่อสินค้า / SKU / อะไหล่... [F2]" autofocus>
+                </div>
+                <button type="button" class="btn-secondary" id="btn-pos-camera-scan" title="สแกนบาร์โค้ดด้วยกล้องโทรศัพท์" style="display:flex; align-items:center; gap:6px; font-weight:600; white-space:nowrap;">
+                  <span style="font-size:16px;">📷</span> สแกนกล้อง
+                </button>
+                <div class="category-pills" id="pos-category-pills">
+                  <button class="pill-btn active" data-category="all">ทั้งหมด</button>
+                  <button class="pill-btn" data-category="หมวดของเหลวและสารหล่อลื่น">ของเหลว</button>
+                  <button class="pill-btn" data-category="หมวดอะไหล่ยานยนต์">อะไหล่ยนต์</button>
+                  <button class="pill-btn" data-category="หมวดอะไหล่เครื่องใช้ไฟฟ้า">เครื่องใช้ไฟฟ้า</button>
+                  <button class="pill-btn" data-category="หมวดอุปกรณ์เบ็ดเตล็ด">เบ็ดเตล็ด</button>
+                </div>
+              </div>
+
+              <!-- Product Grid -->
+              <div class="pos-product-grid" id="pos-product-grid">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Right: Active Cart & Checkout Panel -->
+            <div class="pos-cart-section">
+              <div class="cart-header">
+                <div class="cart-title-box">
+                  <h3>🧾 รายการในบิลขาย</h3>
+                  <span class="badge" id="cart-item-count">0 รายการ</span>
+                </div>
+                <button type="button" class="btn-text-danger btn-xs" id="btn-clear-cart" title="ล้างรายการ">ล้างบิล</button>
+              </div>
+
+              <!-- Linked Repair Job Banner (If attached) -->
+              <div class="cart-linked-job-card" id="cart-linked-job-banner" style="display:none;">
+                <div class="linked-job-icon">🚗</div>
+                <div class="linked-job-info">
+                  <div class="linked-job-no" id="cart-linked-job-no">JOB-202608-001</div>
+                  <div class="linked-job-meta" id="cart-linked-job-meta">คุณวิทวัส | 1กข-8924 ขอนแก่น</div>
+                </div>
+                <button type="button" class="btn-icon btn-xs" id="btn-unlink-job" title="ยกเลิกการผูกงานซ่อม">✕</button>
+              </div>
+
+              <!-- Cart Items List -->
+              <div class="cart-items-list" id="cart-items-container">
+                <div class="empty-cart-state">
+                  <div class="empty-icon">🛒</div>
+                  <p>ยังไม่มีรายการสินค้า</p>
+                  <small>สแกนบาร์โค้ด หรือคลิกเลือกสินค้าจากรายการ</small>
+                </div>
+              </div>
+
+              <!-- Cart Summary & Calculation Panel -->
+              <div class="cart-summary-panel">
+                <div class="summary-line">
+                  <span>ยอดรวมสินค้า (Subtotal)</span>
+                  <span class="val" id="cart-subtotal">฿0.00</span>
+                </div>
+
+                <!-- Discount Input -->
+                <div class="summary-line discount-line">
+                  <span class="discount-label">ส่วนลด (Discount)</span>
+                  <div class="discount-inputs">
+                    <select id="cart-discount-type" class="discount-type-select">
+                      <option value="amount">฿</option>
+                      <option value="percent">%</option>
+                    </select>
+                    <input type="number" id="cart-discount-input" value="0" min="0" step="any" class="discount-val-input">
+                  </div>
+                </div>
+
+                <!-- VAT Line -->
+                <div class="summary-line vat-line">
+                  <span id="cart-vat-label">ภาษีมูลค่าเพิ่ม (VAT 7% รวมใน)</span>
+                  <span class="val" id="cart-vat-amount">฿0.00</span>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <!-- Grand Total -->
+                <div class="summary-line grand-total-line">
+                  <span>ยอดชำระสุทธิ</span>
+                  <span class="grand-val" id="cart-grand-total">฿0.00</span>
+                </div>
+
+                <!-- Checkout Button -->
+                <button type="button" class="btn-checkout btn-lg" id="btn-open-payment" disabled>
+                  <span>💳 ชำระเงิน [F8]</span>
+                  <span id="btn-checkout-amount">฿0.00</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: REPAIR WORKSHOP & JOB ORDER PIPELINE              -->
+        <!-- ========================================================= -->
+        <section id="view-repairs" class="tab-view">
+          <div class="view-header-row">
+            <div class="search-and-filters">
+              <div class="search-input-group">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="repairs-search-input" placeholder="ค้นหาเลขที่งานซ่อม, ทะเบียนรถ, ชื่อลูกค้า, อาการ...">
+              </div>
+              <select id="repairs-status-filter" class="form-select">
+                <option value="all">ทุกสถานะงานซ่อม</option>
+                <option value="pending">⏳ รอดำเนินการ (Pending)</option>
+                <option value="in_progress">🔧 กำลังตรวจซ่อม (In Progress)</option>
+                <option value="waiting_parts">📦 รออะไหล่ (Waiting Parts)</option>
+                <option value="completed">✅ ซ่อมเสร็จแล้ว (Completed)</option>
+                <option value="delivered">🚗 ส่งมอบรถ/ของแล้ว (Delivered)</option>
+              </select>
+              <select id="repairs-type-filter" class="form-select">
+                <option value="all">ทุกประเภทงาน</option>
+                <option value="car">🚗 งานซ่อมยานยนต์</option>
+                <option value="appliance">🔌 งานซ่อมเครื่องใช้ไฟฟ้า</option>
+              </select>
+            </div>
+
+            <div class="actions-row">
+              <button type="button" class="btn-primary" id="btn-open-new-job-modal">
+                <span>➕</span> เปิดใบรับงานซ่อมใหม่ [F4]
+              </button>
+            </div>
+          </div>
+
+          <!-- Repair Jobs Pipeline Table -->
+          <div class="table-card">
+            <table class="data-table" id="jobs-pipeline-table">
+              <thead>
+                <tr>
+                  <th>เลขที่งานซ่อม</th>
+                  <th>ประเภท</th>
+                  <th>ลูกค้า & ยานพาหนะ/เครื่อง</th>
+                  <th>อาการเสีย / บริการที่ต้องการ</th>
+                  <th>ช่างผู้รับผิดชอบ</th>
+                  <th class="text-right">ประเมิน/ค่าใช้จ่าย</th>
+                  <th class="text-center">สถานะ</th>
+                  <th class="text-center">การจัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="jobs-table-body">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: DOCUMENTS & FINANCIAL FLOW (QUOTATIONS, INVOICES)  -->
+        <!-- ========================================================= -->
+        <section id="view-documents" class="tab-view">
+          <!-- Document Subtabs Bar -->
+          <div class="doc-subtabs-bar">
+            <button type="button" class="btn-doc-subtab active" data-subtab="quotations" id="subtab-doc-quotations">
+              📑 ใบเสนอราคา & ประเมินราคา
+            </button>
+            <button type="button" class="btn-doc-subtab" data-subtab="invoices" id="subtab-doc-invoices">
+              🧾 ใบแจ้งหนี้ & ใบวางบิล
+            </button>
+            <button type="button" class="btn-doc-subtab" data-subtab="expenses" id="subtab-doc-expenses">
+              💸 บันทึกรายจ่ายเงินสดย่อย
+            </button>
+          </div>
+
+          <!-- Document Panels -->
+          <div id="panel-doc-quotations" class="doc-panel active">
+            <div class="view-header-row">
+              <div class="search-input-group">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="quote-search-input" placeholder="ค้นหาใบเสนอราคา, ชื่อลูกค้า, ทะเบียนรถ...">
+              </div>
+              <button type="button" class="btn-primary" id="btn-open-add-quotation">
+                <span>➕</span> สร้างใบเสนอราคาใหม่
+              </button>
+            </div>
+            <div class="table-card">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>เลขที่เอกสาร</th>
+                    <th>วันที่</th>
+                    <th>ลูกค้า</th>
+                    <th>ทรัพย์สิน / รถยนต์</th>
+                    <th class="text-right">ยอดเงินรวม</th>
+                    <th class="text-center">สถานะ</th>
+                    <th class="text-center">การจัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="quotations-table-body">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="panel-doc-invoices" class="doc-panel" style="display:none;">
+            <div class="view-header-row">
+              <div class="search-input-group">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="invoice-search-input" placeholder="ค้นหาใบแจ้งหนี้/ใบวางบิล...">
+              </div>
+              <button type="button" class="btn-primary" id="btn-open-add-invoice">
+                <span>➕</span> สร้างใบแจ้งหนี้ใหม่
+              </button>
+            </div>
+            <div class="table-card">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>เลขที่ใบแจ้งหนี้</th>
+                    <th>วันที่</th>
+                    <th>ลูกค้า / องค์กร</th>
+                    <th>รายละเอียด</th>
+                    <th class="text-right">ยอดวางบิล</th>
+                    <th class="text-center">สถานะ</th>
+                    <th class="text-center">การจัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="invoices-table-body">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="panel-doc-expenses" class="doc-panel" style="display:none;">
+            <div class="view-header-row">
+              <div class="search-input-group">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="expense-search-input" placeholder="ค้นหารายจ่าย, หมวดหมู่, ผู้บันทึก...">
+              </div>
+              <button type="button" class="btn-primary" id="btn-open-add-expense">
+                <span>➕</span> บันทึกรายจ่ายเงินสดย่อย
+              </button>
+            </div>
+            <div class="table-card">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>วันที่/เวลา</th>
+                    <th>รายการค่าใช้จ่าย</th>
+                    <th>หมวดหมู่</th>
+                    <th>ชำระโดย</th>
+                    <th>ผู้บันทึก</th>
+                    <th class="text-right">จำนวนเงิน</th>
+                    <th class="text-center">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="expenses-table-body">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: INVENTORY & SPARE PARTS MANAGEMENT                -->
+        <!-- ========================================================= -->
+        <section id="view-inventory" class="tab-view">
+          <div class="view-header-row">
+            <div class="search-and-filters">
+              <div class="search-input-group">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="inventory-search-input" placeholder="ค้นหาชื่อสินค้า, SKU, บาร์โค้ด หรือหมวดหมู่...">
+              </div>
+              <button type="button" class="btn-secondary" id="btn-inventory-camera-scan" title="สแกนบาร์โค้ดด้วยกล้อง" style="display:flex; align-items:center; gap:6px; font-weight:600; white-space:nowrap;">
+                <span style="font-size:16px;">📷</span> สแกนกล้อง
+              </button>
+              <select id="inventory-category-filter" class="form-select">
+                <option value="all">ทุกหมวดหมู่</option>
+                <option value="หมวดของเหลวและสารหล่อลื่น">หมวดของเหลวและสารหล่อลื่น</option>
+                <option value="หมวดอะไหล่ยานยนต์">หมวดอะไหล่ยานยนต์</option>
+                <option value="หมวดอะไหล่เครื่องใช้ไฟฟ้า">หมวดอะไหล่เครื่องใช้ไฟฟ้า</option>
+                <option value="หมวดอุปกรณ์เบ็ดเตล็ด">หมวดอุปกรณ์เบ็ดเตล็ด</option>
+              </select>
+              <label class="checkbox-pill">
+                <input type="checkbox" id="inventory-low-stock-toggle">
+                <span>⚠️ เฉพาะสินค้าใกล้หมด</span>
+              </label>
+            </div>
+
+            <div class="actions-row">
+              <button type="button" class="btn-outline" id="btn-print-barcode-labels-action">
+                <span>🏷️</span> พิมพ์สติกเกอร์บาร์โค้ด
+              </button>
+              <button type="button" class="btn-secondary" id="btn-print-inventory">
+                <span>🖨️</span> พิมพ์ใบเช็คสต๊อก / รายงาน
+              </button>
+              <button type="button" class="btn-primary" id="btn-open-add-product-modal">
+                <span>➕</span> เพิ่มสินค้า/อะไหล่ใหม่
+              </button>
+            </div>
+          </div>
+
+          <!-- Inventory Table -->
+          <div class="table-card">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>บาร์โค้ด / SKU</th>
+                  <th>ชื่อสินค้า / อะไหล่</th>
+                  <th>หมวดหมู่</th>
+                  <th class="text-right">ราคาทุน</th>
+                  <th class="text-right">ราคาขาย</th>
+                  <th class="text-center">คงเหลือ</th>
+                  <th class="text-center">สถานะสต๊อก</th>
+                  <th class="text-center">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-table-body">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 5: CUSTOMER RELATIONSHIP MANAGEMENT (CRM)            -->
+        <!-- ========================================================= -->
+        <section id="view-crm" class="tab-view">
+          <div class="view-header-row">
+            <div class="search-input-group">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="crm-search-input" placeholder="ค้นหาชื่อลูกค้า, เบอร์โทร, ทะเบียนรถ...">
+            </div>
+            <button type="button" class="btn-primary" id="btn-open-add-customer-modal">
+              <span>➕</span> เพิ่มลูกค้าใหม่
+            </button>
+          </div>
+
+          <div class="crm-layout">
+            <!-- Left: Customer List -->
+            <div class="customer-list-card">
+              <div class="card-header">
+                <h3>👥 รายชื่อลูกค้าทั้งหมด</h3>
+                <span class="badge" id="crm-total-count">0 คน</span>
+              </div>
+              <div class="customer-list" id="customer-list-container">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Right: Service History & Vehicle Timeline -->
+            <div class="customer-detail-card" id="crm-detail-panel">
+              <div class="empty-state-card">
+                <div class="empty-icon">👥</div>
+                <p>เลือกรายชื่อลูกค้าเพื่อดูประวัติการซ่อมบำรุงและยอดซื้อสะสม</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 6: REPORTS, DASHBOARD & MONTHLY P&L FINANCIALS       -->
+        <!-- ========================================================= -->
+        <section id="view-reports" class="tab-view">
+          <!-- Reports Subtab Switcher -->
+          <div class="doc-subtabs-bar">
+            <button type="button" class="btn-doc-subtab active" id="subtab-rep-overview">
+              📈 แดชบอร์ดภาพรวม & ประวัติบิล
+            </button>
+            <button type="button" class="btn-doc-subtab" id="subtab-rep-monthly-pnl">
+              📊 สรุปงบการเงินรายเดือน (P&L Statement)
+            </button>
+          </div>
+
+          <!-- Section 1: Real-time KPIs & Overview -->
+          <div id="panel-rep-overview" class="rep-subpanel active">
+            <div class="metrics-grid">
+              <div class="metric-card metric-primary">
+                <div class="metric-icon">💰</div>
+                <div class="metric-content">
+                  <span class="metric-label">ยอดขายวันนี้ (Today Revenue)</span>
+                  <h2 class="metric-value" id="rep-today-sales">฿0.00</h2>
+                  <div class="metric-breakdown">
+                    <span>🛒 ขายหน้าร้าน: <b id="rep-today-retail">฿0.00</b></span>
+                    <span>🔧 ค่าแรง/ซ่อม: <b id="rep-today-repair">฿0.00</b></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="metric-card metric-success">
+                <div class="metric-icon">📈</div>
+                <div class="metric-content">
+                  <span class="metric-label">กำไรขั้นต้นประมาณการ (Gross Profit)</span>
+                  <h2 class="metric-value" id="rep-today-profit">฿0.00</h2>
+                  <small class="metric-hint">คำนวณจาก (ราคาขาย - ต้นทุนสินค้า/อะไหล่)</small>
+                </div>
+              </div>
+
+              <div class="metric-card metric-warning">
+                <div class="metric-icon">🚗</div>
+                <div class="metric-content">
+                  <span class="metric-label">งานซ่อมในระบบ (Active Jobs)</span>
+                  <h2 class="metric-value" id="rep-active-jobs">0 งาน</h2>
+                  <small class="metric-hint">ปิดงานสำเร็จวันนี้: <b id="rep-closed-jobs">0</b> งาน</small>
+                </div>
+              </div>
+
+              <div class="metric-card metric-info">
+                <div class="metric-icon">🗓️</div>
+                <div class="metric-content">
+                  <span class="metric-label">ยอดขายสะสมเดือนนี้ (Month Sales)</span>
+                  <h2 class="metric-value" id="rep-month-sales">฿0.00</h2>
+                  <small class="metric-hint">จำนวนบิลทั้งหมด: <b id="rep-month-orders">0</b> บิล</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dual Column: Top Selling & Tech Performance -->
+            <div class="reports-dual-grid">
+              <div class="report-card">
+                <div class="card-header">
+                  <h3>🏆 สินค้าขายดี & อะไหล่ที่ถูกเบิกบ่อย</h3>
+                </div>
+                <div class="table-responsive">
+                  <table class="data-table compact">
+                    <thead>
+                      <tr>
+                        <th>ชื่อสินค้า / อะไหล่</th>
+                        <th class="text-center">จำนวนที่ขาย</th>
+                        <th class="text-right">ยอดเงินรวม</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rep-top-products-body">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="report-card">
+                <div class="card-header">
+                  <h3>👨‍🔧 ประสิทธิภาพช่าง & ยอดค่าแรง (Technician Stats)</h3>
+                </div>
+                <div class="tech-perf-list" id="rep-tech-perf-container">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Order History & Void Bill Section -->
+            <div class="report-card" style="margin-top: 24px;">
+              <div class="card-header">
+                <h3>📜 ประวัติรายการขายและการออกใบเสร็จ (Order History)</h3>
+                <span class="badge" id="rep-orders-count">0 บิล</span>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>เลขที่ใบเสร็จ</th>
+                      <th>วันที่ / เวลา</th>
+                      <th>ประเภทการขาย</th>
+                      <th>ลูกค้า</th>
+                      <th>วิธีชำระ</th>
+                      <th class="text-right">ยอดสุทธิ</th>
+                      <th class="text-center">สถานะ</th>
+                      <th class="text-center">การจัดการ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rep-orders-table-body">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Monthly Financial & P&L Statement -->
+          <div id="panel-rep-monthly-pnl" class="rep-subpanel" style="display:none;">
+            <!-- Period Selector Bar -->
+            <div class="pnl-filter-bar">
+              <div style="display:flex; gap:10px; align-items:center;">
+                <label style="font-weight:600;">เลือกเดือน/ปี:</label>
+                <select id="pnl-select-month" class="form-select" style="width:140px;">
+                  <option value="1">มกราคม</option>
+                  <option value="2">กุมภาพันธ์</option>
+                  <option value="3">มีนาคม</option>
+                  <option value="4">เมษายน</option>
+                  <option value="5">พฤษภาคม</option>
+                  <option value="6">มิถุนายน</option>
+                  <option value="7">กรกฎาคม</option>
+                  <option value="8" selected>สิงหาคม</option>
+                  <option value="9">กันยายน</option>
+                  <option value="10">ตุลาคม</option>
+                  <option value="11">พฤศจิกายน</option>
+                  <option value="12">ธันวาคม</option>
+                </select>
+                <select id="pnl-select-year" class="form-select" style="width:100px;">
+                  <option value="2026" selected>2026</option>
+                  <option value="2025">2025</option>
+                </select>
+                <button type="button" class="btn-primary btn-sm" id="btn-load-pnl">📊 โหลดรายงาน</button>
+              </div>
+
+              <button type="button" class="btn-secondary btn-sm" id="btn-print-pnl-action">
+                🖨️ สั่งพิมพ์งบการเงินประจำเดือน (A4)
+              </button>
+            </div>
+
+            <!-- Summary KPI Cards -->
+            <div class="pnl-summary-grid">
+              <div class="pnl-card card-primary">
+                <span class="pnl-card-label">รายได้รวมทั้งหมด (Total Revenue)</span>
+                <h3 class="pnl-card-val text-primary" id="pnl-total-revenue">฿0.00</h3>
+                <small class="text-muted">ขายปลีก + ค่าแรง/ซ่อม</small>
+              </div>
+
+              <div class="pnl-card card-warning">
+                <span class="pnl-card-label">ต้นทุนสินค้าและอะไหล่ (COGS)</span>
+                <h3 class="pnl-card-val text-warning" id="pnl-total-cogs">฿0.00</h3>
+                <small class="text-muted">ต้นทุนสินค้าที่ขายทั้งหมด</small>
+              </div>
+
+              <div class="pnl-card card-danger">
+                <span class="pnl-card-label">ค่าใช้จ่ายเงินสดย่อย (Expenses)</span>
+                <h3 class="pnl-card-val text-danger" id="pnl-total-expenses">฿0.00</h3>
+                <small class="text-muted">ค่าใช้จ่ายดำเนินงานร้าน</small>
+              </div>
+
+              <div class="pnl-card card-success">
+                <span class="pnl-card-label">กำไรสุทธิ (Net Profit)</span>
+                <h3 class="pnl-card-val text-success" id="pnl-net-profit">฿0.00</h3>
+                <span class="badge badge-success" id="pnl-net-margin">อัตรากำไร 0.0%</span>
+              </div>
+            </div>
+
+            <!-- Daily Breakdown Table -->
+            <div class="report-card">
+              <div class="card-header">
+                <h3>📅 สรุปยอดรายรับ ต้นทุน และกำไรสุทธิรายวัน</h3>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>วันที่</th>
+                      <th class="text-center">จำนวนบิล</th>
+                      <th class="text-right">รายได้รวม</th>
+                      <th class="text-right">ต้นทุนสินค้า</th>
+                      <th class="text-right">กำไรขั้นต้น</th>
+                      <th class="text-right">รายจ่ายเงินสดย่อย</th>
+                      <th class="text-right font-bold">กำไรสุทธิ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pnl-daily-table-body">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 7: SETTINGS & STAFF USER MANAGEMENT                  -->
+        <!-- ========================================================= -->
+        <section id="view-settings" class="tab-view">
+          <div class="settings-layout">
+            <!-- Settings Navigation -->
+            <div class="settings-nav-card">
+              <h3>⚙️ เมนูการตั้งค่า</h3>
+              <div class="settings-menu">
+                <button type="button" class="settings-menu-item active" data-sec="store">
+                  <span>🏪</span> ข้อมูลร้านค้า & ใบเสร็จ
+                </button>
+                <button type="button" class="settings-menu-item" data-sec="tax">
+                  <span>💰</span> ภาษีมูลค่าเพิ่มและการเงิน
+                </button>
+                <button type="button" class="settings-menu-item" data-sec="hardware">
+                  <span>🖨️</span> ฮาร์ดแวร์ & ฟอนต์ใบเสร็จ
+                </button>
+                <button type="button" class="settings-menu-item" data-sec="roles">
+                  <span>🔐</span> บทบาท & รหัส PIN
+                </button>
+                <button type="button" class="settings-menu-item" data-sec="users">
+                  <span>👥</span> จัดการพนักงาน & บัญชีผู้ใช้
+                </button>
+              </div>
+            </div>
+
+            <!-- Settings Content Forms -->
+            <div class="settings-content-card">
+              <!-- Section 1: Store & Receipt -->
+              <div class="settings-section active" id="sec-store">
+                <h3>🏪 ข้อมูลร้านค้าและหัวใบเสร็จ</h3>
+                <p class="section-desc">กำหนดชื่อร้าน ที่อยู่ เบอร์โทร โลโก้ และข้อความบนเอกสาร</p>
+
+                <div class="form-grid">
+                  <div class="form-group col-span-2">
+                    <label>🖼️ โลโก้ร้านค้า (Store Logo)</label>
+                    <div style="display:flex; gap:12px; align-items:center;">
+                      <input type="file" id="set-store-logo-file" accept="image/*" class="form-control" style="width:260px;">
+                      <input type="text" id="set-store-logo-url" class="form-control flex-1" placeholder="หรือวางลิงก์ URL รูปภาพโลโก้...">
+                      <div id="set-store-logo-preview-box" style="width:60px; height:45px; border:1px dashed #ccc; border-radius:4px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                        <span style="font-size:10px; color:#999;">ตัวอย่าง</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label>ชื่อร้าน / สถานประกอบการ *</label>
+                    <input type="text" id="set-store-name" class="form-control" required>
+                  </div>
+                  <div class="form-group">
+                    <label>สาขา</label>
+                    <input type="text" id="set-store-branch" class="form-control">
+                  </div>
+                  <div class="form-group col-span-2">
+                    <label>เลขประจำตัวผู้เสียภาษี 13 หลัก</label>
+                    <input type="text" id="set-store-tax-id" class="form-control">
+                  </div>
+                  <div class="form-group col-span-2">
+                    <label>ที่อยู่ร้านค้า</label>
+                    <textarea id="set-store-address" class="form-control" rows="2"></textarea>
+                  </div>
+                  <div class="form-group col-span-2">
+                    <label>เบอร์โทรศัพท์ร้าน</label>
+                    <input type="text" id="set-store-phone" class="form-control">
+                  </div>
+                  <div class="form-group col-span-2">
+                    <label>ข้อความหัวบิล (Header Message)</label>
+                    <input type="text" id="set-receipt-header" class="form-control">
+                  </div>
+                  <div class="form-group col-span-2">
+                    <label>ข้อความท้ายบิล (Footer Message)</label>
+                    <input type="text" id="set-receipt-footer" class="form-control">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section 2: Tax & Finance -->
+              <div class="settings-section" id="sec-tax">
+                <h3>💰 ภาษีมูลค่าเพิ่มและการเงิน (Tax & Financial Settings)</h3>
+                <p class="section-desc">กำหนดอัตรา VAT รูปแบบการคิดภาษี และเปิด/ปิดช่องทางรับชำระเงิน</p>
+
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>อัตราภาษีมูลค่าเพิ่ม (%)</label>
+                    <input type="number" id="set-vat-rate" class="form-control" value="7" step="0.5">
+                  </div>
+                  <div class="form-group">
+                    <label>รูปแบบการคำนวณภาษี (Tax Mode)</label>
+                    <select id="set-vat-type" class="form-select">
+                      <option value="inclusive">ภาษีรวมใน (Include VAT - ราคาสินค้ารวม VAT 7% แล้ว)</option>
+                      <option value="exclusive">ภาษีแยกนอก (Exclude VAT - คิด VAT 7% เพิ่มจากราคาสินค้า)</option>
+                      <option value="non_vat">ไม่คิดภาษีมูลค่าเพิ่ม (Non-VAT / ยกเว้นภาษี)</option>
+                    </select>
+                  </div>
+                  <div class="form-group col-span-2">
+                    <label>📱 เบอร์โทรศัพท์ / เลขบัตร ปชช. สำหรับ PromptPay QR Code</label>
+                    <div style="display:flex; gap:12px; align-items:center;">
+                      <input type="text" id="set-promptpay-number" class="form-control flex-1" placeholder="เช่น 0981329124 หรือ 0105559876543">
+                      <button type="button" class="btn-secondary btn-sm" id="btn-test-promptpay-qr" style="white-space:nowrap;">
+                        🔍 ทดสอบ QR
+                      </button>
+                    </div>
+                    <div id="settings-promptpay-preview-card" style="margin-top: 12px; padding: 14px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; display: flex; align-items: center; gap: 20px;">
+                      <div id="settings-pp-qr-box" style="background:#ffffff; padding:6px; border-radius:4px; box-shadow:0 1px 3px rgba(0,0,0,0.1);"></div>
+                      <div>
+                        <div style="font-weight:700; font-size:14px; color:#1e40af;">🇹🇭 Thai QR Payment (PromptPay)</div>
+                        <div style="font-size:12.5px; color:#475569; margin-top:2px;">เบอร์พร้อมเพย์: <b id="settings-pp-preview-number">098-132-9124</b></div>
+                        <small style="color:#64748b; font-size:11.5px; display:block; margin-top:4px;">✨ สามารถใช้แอปธนาคารบนมือถือส่องทดสอบเพื่อตรวจดูชื่อบัญชีรับเงินได้ทันที</small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section 3: Hardware Settings -->
+              <div class="settings-section" id="sec-hardware">
+                <h3>🖨️ ฮาร์ดแวร์และอุปกรณ์เชื่อมต่อ (Hardware Settings)</h3>
+                <p class="section-desc">ตั้งค่าเครื่องพิมพ์สลิปความร้อน ลิ้นชักเก็บเงิน และขนาดตัวอักษรบนใบเสร็จ</p>
+
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>ขนาดหน้ากว้างกระดาษเครื่องพิมพ์สลิป</label>
+                    <select id="set-printer-paper-width" class="form-select">
+                      <option value="a5" selected>กระดาษ A5 (148 x 210 มม. - ใบเสร็จรับเงิน/ใบกำกับภาษีมาตรฐาน)</option>
+                      <option value="80mm">Thermal 80 มม. (สลิปม้วนความร้อนมาตรฐาน)</option>
+                      <option value="58mm">Thermal 58 มม. (สลิปม้วนขนาดพกพา/เล็ก)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>🔍 ขนาดตัวอักษรบนใบเสร็จ (Receipt Font Size)</label>
+                    <select id="set-receipt-font-size" class="form-select">
+                      <option value="small">เล็กกะทัดรัด (Small 10.5pt)</option>
+                      <option value="medium" selected>มาตรฐาน (Medium 12pt)</option>
+                      <option value="large">ตัวใหญ่ อ่านง่าย ชัดเจน (Large 14pt)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>การพิมพ์ใบเสร็จอัตโนมัติ</label>
+                    <select id="set-printer-auto-print" class="form-select">
+                      <option value="true">พิมพ์ทันทีเมื่อชำระเงินสำเร็จ</option>
+                      <option value="false">แสดงหน้าจอตัวอย่างก่อนพิมพ์</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>คำสั่งเด้งเปิดลิ้นชักเก็บเงิน (Cash Drawer Kick)</label>
+                    <select id="set-cash-drawer-auto-kick" class="form-select">
+                      <option value="true">เปิดลิ้นชักอัตโนมัติเมื่อรับเงินสด</option>
+                      <option value="false">ปิดการสั่งเปิดลิ้นชัก</option>
+                    </select>
+                  </div>
+                  <div class="form-group col-span-2">
+                    <label>เสียงเอฟเฟกต์ระบบ (Web Audio API)</label>
+                    <select id="set-sound-effects" class="form-select">
+                      <option value="true">เปิดเสียงบี๊บสแกน คิดเงิน และลิ้นชัก</option>
+                      <option value="false">ปิดเสียงทั้งหมด</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section 4: Roles & PIN -->
+              <div class="settings-section" id="sec-roles">
+                <h3>🔐 สิทธิ์และรหัส PIN ผู้จัดการ (Roles & Security)</h3>
+                <p class="section-desc">กำหนดรหัส PIN และสิทธิ์การลดราคาของแคชเชียร์</p>
+
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>รหัส PIN ผู้จัดการร้าน (Manager PIN) *</label>
+                    <input type="password" id="set-manager-pin" class="form-control" maxlength="6">
+                  </div>
+                  <div class="form-group">
+                    <label>ส่วนลดสูงสุดที่แคชเชียร์ให้ได้โดยไม่ต้องใส่ PIN (%)</label>
+                    <input type="number" id="set-max-discount-cashier" class="form-control" value="10">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section 5: User & Staff Management -->
+              <div class="settings-section" id="sec-users">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                  <div>
+                    <h3>👥 จัดการพนักงานและบัญชีผู้ใช้งาน (Staff & Users)</h3>
+                    <p class="section-desc">เพิ่ม ลบ แก้ไขสิทธิ์พนักงาน กำหนดรหัสผ่าน และรหัส PIN</p>
+                  </div>
+                  <button type="button" class="btn-primary btn-sm" id="btn-open-add-user-modal">
+                    ➕ เพิ่มพนักงานใหม่
+                  </button>
+                </div>
+
+                <div class="table-card">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>ชื่อผู้ใช้งาน</th>
+                        <th>ชื่อ-นามสกุล</th>
+                        <th>ตำแหน่ง / ความชำนาญ</th>
+                        <th>บทบาท (Role)</th>
+                        <th>เบอร์โทร</th>
+                        <th>PIN</th>
+                        <th class="text-center">สถานะ</th>
+                        <th class="text-center">จัดการ</th>
+                      </tr>
+                    </thead>
+                    <tbody id="users-table-body">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="settings-footer">
+                <button type="button" class="btn-secondary" id="btn-test-print-receipt">🖨️ ทดสอบพิมพ์ใบเสร็จ</button>
+                <button type="button" class="btn-primary btn-lg" id="btn-save-all-settings">💾 บันทึกการตั้งค่าทั้งหมด</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODALS & POPUPS                                           -->
+  <!-- ========================================================= -->
+
+  <!-- 1. NEW JOB ORDER INTAKE MODAL -->
+  <div class="modal-overlay" id="modal-job-order" style="display:none;">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <h2 id="modal-job-title">🚗 เปิดใบรับงานซ่อมใหม่ (Job Intake)</h2>
+          <p>บันทึกข้อมูลลูกค้า ทรัพย์สิน และประเมินอาการเสียเบื้องต้น</p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-job-modal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="form-job-order">
+          <input type="hidden" id="job-edit-id">
+
+          <!-- Job Type Selector -->
+          <div class="job-type-pills">
+            <button type="button" class="job-pill active" data-type="car" id="pill-type-car">
+              <span>🚗</span> งานซ่อมยานยนต์ (Car / Motorcycle)
+            </button>
+            <button type="button" class="job-pill" data-type="appliance" id="pill-type-appliance">
+              <span>🔌</span> งานซ่อมเครื่องใช้ไฟฟ้า (Electrical Appliance)
+            </button>
+          </div>
+
+          <!-- Customer Selection Row -->
+          <div class="form-section-title">👤 ข้อมูลลูกค้าผู้ส่งซ่อม</div>
+          <div class="form-grid">
+            <div class="form-group col-span-2">
+              <label>ค้นหาหรือเลือกข้อมูลลูกค้า *</label>
+              <div class="input-with-action">
+                <select id="job-customer-select" class="form-select flex-1" required>
+                  <!-- Populated dynamically -->
+                </select>
+                <button type="button" class="btn-secondary btn-sm" id="btn-quick-add-cust">+ ลูกค้าใหม่</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vehicle Info Fields -->
+          <div id="job-vehicle-fields">
+            <div class="form-section-title">🚗 ข้อมูลยานพาหนะ</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>เลขทะเบียนรถ *</label>
+                <input type="text" id="job-car-license" class="form-control" placeholder="เช่น 1กข-8924 ขอนแก่น">
+              </div>
+              <div class="form-group">
+                <label>ยี่ห้อ / รุ่น *</label>
+                <input type="text" id="job-car-brand" class="form-control" placeholder="เช่น Toyota Corolla Altis 1.8G">
+              </div>
+              <div class="form-group">
+                <label>สีตัวรถ</label>
+                <input type="text" id="job-car-color" class="form-control" placeholder="เช่น บรอนซ์เงิน, ดำ">
+              </div>
+              <div class="form-group">
+                <label>เลขไมล์ปัจจุบัน (กม.)</label>
+                <input type="text" id="job-car-mileage" class="form-control" placeholder="เช่น 124,500 กม.">
+              </div>
+            </div>
+          </div>
+
+          <!-- Appliance Info Fields -->
+          <div id="job-appliance-fields" style="display:none;">
+            <div class="form-section-title">🔌 ข้อมูลเครื่องใช้ไฟฟ้า</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>ประเภทเครื่องใช้ไฟฟ้า *</label>
+                <select id="job-appliance-type" class="form-select">
+                  <option value="แอร์ติดผนัง (Wall Type)">แอร์ติดผนัง (Wall Type)</option>
+                  <option value="แอร์แขวน/ฝังฝ้า">แอร์แขวน / แอร์สี่ทิศทาง</option>
+                  <option value="ตู้เย็น / ตู้แช่">ตู้เย็น / ตู้แช่</option>
+                  <option value="เครื่องซักผ้า">เครื่องซักผ้า (ฝาหน้า/ฝาบน)</option>
+                  <option value="สมาร์ททีวี / LED TV">สมาร์ททีวี / LED TV</option>
+                  <option value="ไมโครเวฟ / เตาอบ">ไมโครเวฟ / เตาอบไฟฟ้า</option>
+                  <option value="พัดลม / มอเตอร์">พัดลม / มอเตอร์อุตสาหกรรม</option>
+                  <option value="อุปกรณ์อิเล็กทรอนิกส์อื่นๆ">อุปกรณ์อิเล็กทรอนิกส์อื่นๆ</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>ยี่ห้อ / รุ่น *</label>
+                <input type="text" id="job-appliance-brand" class="form-control" placeholder="เช่น Daikin Inverter 18000 BTU">
+              </div>
+              <div class="form-group">
+                <label>Serial Number (ถ้ามี)</label>
+                <input type="text" id="job-appliance-serial" class="form-control" placeholder="เช่น DK-2023-88741">
+              </div>
+              <div class="form-group">
+                <label>อุปกรณ์ที่ติดมาด้วย</label>
+                <input type="text" id="job-appliance-accessories" class="form-control" placeholder="เช่น รีโมทแท้ 1 อัน, สายไฟ AC">
+              </div>
+            </div>
+          </div>
+
+          <!-- Symptoms & Job Assignment -->
+          <div class="form-section-title">🔧 รายละเอียดอาการเสียและผู้รับผิดชอบ</div>
+          <div class="form-grid">
+            <div class="form-group col-span-2">
+              <label>อาการเสีย / สิ่งที่ลูกค้าแจ้ง *</label>
+              <textarea id="job-symptoms" class="form-control" rows="2" placeholder="ระบุอาการผิดปกติ หรือสิ่งที่ต้องการให้ช่างตรวจสอบ/ซ่อม..." required></textarea>
+            </div>
+            <div class="form-group">
+              <label>ช่างผู้รับผิดชอบงาน</label>
+              <select id="job-assigned-tech" class="form-select">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label>ประเมินราคาเบื้องต้น (฿)</label>
+              <input type="number" id="job-estimated-cost" class="form-control" placeholder="0.00" value="0">
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" id="btn-cancel-job-modal">ยกเลิก</button>
+            <button type="submit" class="btn-primary btn-lg">
+              💾 บันทึกและพิมพ์ใบรับงาน
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. PARTS REQUISITION & LABOR COST MODAL -->
+  <div class="modal-overlay" id="modal-parts-labor" style="display:none;">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <h2>🛠️ บันทึกผลการตรวจซ่อม & เบิกอะไหล่</h2>
+          <p id="pl-job-title">JOB-202608-001 | Toyota Altis 1.8G</p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-parts-labor">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <input type="hidden" id="pl-job-id">
+
+        <!-- Status & Technician Notes -->
+        <div class="form-grid mb-3">
+          <div class="form-group">
+            <label>เปลี่ยนสถานะงานซ่อม</label>
+            <select id="pl-job-status" class="form-select">
+              <option value="pending">⏳ รอดำเนินการ (Pending)</option>
+              <option value="in_progress">🔧 กำลังตรวจซ่อม (In Progress)</option>
+              <option value="waiting_parts">📦 รออะไหล่ (Waiting Parts)</option>
+              <option value="completed">✅ ซ่อมเสร็จสมบูรณ์ - พร้อมออกบิล</option>
+              <option value="delivered">🚗 ส่งมอบรถ/ของคืนลูกค้าแล้ว</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>ช่างผู้ตรวจซ่อม</label>
+            <select id="pl-job-tech" class="form-select">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          <div class="form-group col-span-2">
+            <label>บันทึกช่าง / สาเหตุที่พบ / วิธีการแก้ไข</label>
+            <textarea id="pl-tech-notes" class="form-control" rows="2" placeholder="ระบุสิ่งที่ตรวจพบ หรือรายละเอียดการแก้ไข..."></textarea>
+          </div>
+        </div>
+
+        <!-- Spare Parts Requisition Subform -->
+        <div class="parts-section-card">
+          <div class="card-header-flex">
+            <h4>📦 รายการอะไหล่ที่เบิกใช้ในงานซ่อมนี้</h4>
+            <span class="badge badge-primary" id="pl-parts-total-badge">รวมอะไหล่: ฿0.00</span>
+          </div>
+
+          <!-- Quick Part Add Row -->
+          <div class="add-part-row">
+            <select id="pl-part-catalog-select" class="form-select flex-1">
+              <!-- Populated dynamically with parts -->
+            </select>
+            <input type="number" id="pl-part-qty" class="form-control" value="1" min="1" style="width: 80px;" placeholder="จำนวน">
+            <button type="button" class="btn-secondary" id="btn-pl-camera-scan" title="สแกนบาร์โค้ดอะไหล่ด้วยกล้อง" style="display:flex; align-items:center; gap:4px; font-weight:600; white-space:nowrap;">
+              📷 กล้อง
+            </button>
+            <button type="button" class="btn-primary" id="btn-pl-add-part">➕ เบิกอะไหล่</button>
+          </div>
+
+          <!-- Parts Table -->
+          <table class="data-table compact" style="margin-top: 10px;">
+            <thead>
+              <tr>
+                <th>ชื่ออะไหล่</th>
+                <th class="text-center">จำนวน</th>
+                <th class="text-right">ราคา/หน่วย</th>
+                <th class="text-right">รวมเงิน</th>
+                <th class="text-center">ยกเลิก</th>
+              </tr>
+            </thead>
+            <tbody id="pl-parts-table-body">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Labor Cost Subform -->
+        <div class="labor-cost-box mt-3">
+          <div class="form-group">
+            <label>ค่าแรงช่าง / ค่าบริการตรวจซ่อม (฿)</label>
+            <input type="number" id="pl-labor-cost" class="form-control form-control-lg font-bold" value="0">
+          </div>
+          <div class="job-grand-preview">
+            <span>ยอดรวมค่าใช้จ่ายงานซ่อมนี้:</span>
+            <h2 id="pl-job-grand-total">฿0.00</h2>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="btn-cancel-parts-labor">ปิด</button>
+          <button type="button" class="btn-primary btn-lg" id="btn-save-parts-labor">
+            💾 บันทึกผลการซ่อม
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. DIRECT LABOR COST MODAL (FOR IN-PROGRESS VIEW) -->
+  <div class="modal-overlay" id="modal-labor-entry" style="display:none;">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <h2>🔧 บันทึกค่าแรงช่าง (Labor Cost Entry)</h2>
+          <p id="labor-modal-job-subtitle">สำหรับงานซ่อมที่กำลังดำเนินการ</p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-labor-entry">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <input type="hidden" id="labor-job-id">
+        <div class="form-group mb-3">
+          <label>ช่างผู้รับผิดชอบงาน</label>
+          <select id="labor-tech-select" class="form-select">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+        <div class="form-group mb-3">
+          <label>รายการค่าแรง / บริการ *</label>
+          <input type="text" id="labor-name-input" class="form-control" placeholder="เช่น ค่าแรงเปลี่ยนถ่ายน้ำมันเครื่อง, ค่าแรงยกเกียร์">
+        </div>
+        <div class="form-group mb-3">
+          <label>จำนวนเงินค่าแรง (฿) *</label>
+          <input type="number" id="labor-amount-input" class="form-control form-control-lg font-bold" placeholder="0.00" value="300">
+        </div>
+        <div class="form-group mb-3">
+          <label>หมายเหตุช่างเพิ่มเติม</label>
+          <textarea id="labor-tech-note-input" class="form-control" rows="2" placeholder="บันทึกการทำงาน..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="btn-cancel-labor-entry">ยกเลิก</button>
+          <button type="button" class="btn-primary btn-lg" id="btn-save-labor-entry">
+            💾 บันทึกค่าแรง
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. QUOTATION & INVOICE CREATE/EDIT MODAL -->
+  <div class="modal-overlay" id="modal-quotation" style="display:none;">
+    <div class="modal-dialog modal-lg" style="max-width: 860px;">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <h2 id="modal-quotation-title">📑 สร้างใบเสนอราคาใหม่ (Quotation)</h2>
+          <p>ประเมินรายการอะไหล่และค่าแรงก่อนเริ่มงาน</p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-quotation">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="form-quotation">
+          <input type="hidden" id="quote-doc-id">
+          <input type="hidden" id="quote-doc-type" value="quotation">
+
+          <div class="form-grid mb-3">
+            <div class="form-group">
+              <label>ชื่อลูกค้า / บริษัท *</label>
+              <input type="text" id="quote-cust-name" class="form-control" required placeholder="ชื่อลูกค้า...">
+            </div>
+            <div class="form-group">
+              <label>เบอร์โทรศัพท์</label>
+              <input type="text" id="quote-cust-phone" class="form-control" placeholder="08x-xxx-xxxx">
+            </div>
+            <div class="form-group">
+              <label>เลขประจำตัวผู้เสียภาษี</label>
+              <input type="text" id="quote-cust-tax" class="form-control" placeholder="13 หลัก">
+            </div>
+            <div class="form-group">
+              <label>ข้อมูลรถยนต์ / เครื่องใช้ไฟฟ้า</label>
+              <input type="text" id="quote-device-info" class="form-control" placeholder="เช่น Toyota Altis 1กข-8924">
+            </div>
+            <div class="form-group col-span-2">
+              <label>ที่อยู่</label>
+              <input type="text" id="quote-cust-address" class="form-control" placeholder="ที่อยู่ลูกค้า...">
+            </div>
+          </div>
+
+          <!-- Items Subform -->
+          <div class="parts-section-card">
+            <div class="card-header-flex">
+              <h4>📋 รายการสินค้าและค่าบริการที่เสนอ</h4>
+              <button type="button" class="btn-outline btn-xs" id="btn-quote-add-row">+ เพิ่มแถวรายการ</button>
+            </div>
+            <table class="data-table compact" style="margin-top: 8px;">
+              <thead>
+                <tr>
+                  <th>รายการสินค้า / ค่าบริการ</th>
+                  <th style="width:90px;" class="text-center">จำนวน</th>
+                  <th style="width:120px;" class="text-right">ราคา/หน่วย</th>
+                  <th style="width:120px;" class="text-right">รวมเงิน</th>
+                  <th style="width:50px;" class="text-center">ลบ</th>
+                </tr>
+              </thead>
+              <tbody id="quote-items-table-body">
+                <!-- Dynamically generated rows -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Summary and Notes -->
+          <div class="form-grid mt-3">
+            <div class="form-group">
+              <label>เงื่อนไข / หมายเหตุ</label>
+              <textarea id="quote-notes" class="form-control" rows="2" placeholder="เช่น ยืนราคา 15 วัน, รวมค่าแรงติดตั้ง"></textarea>
+            </div>
+            <div class="form-group">
+              <label>ส่วนลดรวม (฿)</label>
+              <input type="number" id="quote-discount" class="form-control" value="0" min="0">
+              <div class="job-grand-preview mt-2">
+                <span>ยอดสุทธิ:</span>
+                <h2 id="quote-grand-total">฿0.00</h2>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" id="btn-cancel-quotation">ยกเลิก</button>
+            <button type="submit" class="btn-primary btn-lg">💾 บันทึกและพิมพ์เอกสาร</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. EXPENSE ENTRY MODAL -->
+  <div class="modal-overlay" id="modal-expense-entry" style="display:none;">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <h2>💸 บันทึกรายจ่ายเงินสดย่อย (Expense Entry)</h2>
+          <p>บันทึกค่าน้ำมัน, ค่าเครื่องมือ, ค่าใช้จ่ายเบ็ดเตล็ด</p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-expense">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="form-expense">
+          <div class="form-group mb-3">
+            <label>รายการค่าใช้จ่าย *</label>
+            <input type="text" id="exp-title" class="form-control" placeholder="เช่น ซื้อน้ำดื่มรับรองลูกค้า, ค่าเครื่องมือช่าง" required>
+          </div>
+          <div class="form-group mb-3">
+            <label>หมวดหมู่รายจ่าย</label>
+            <select id="exp-category" class="form-select">
+              <option value="รับรองลูกค้า">รับรองลูกค้า (น้ำดื่ม/กาแฟ/ของว่าง)</option>
+              <option value="เครื่องมือ/อุปกรณ์">เครื่องมือและอุปกรณ์ช่าง</option>
+              <option value="ค่าน้ำมัน/เดินทาง">ค่าน้ำมันและค่าเดินทาง</option>
+              <option value="สาธารณูปโภค">ค่าน้ำ/ค่าไฟ/อินเทอร์เน็ต</option>
+              <option value="ค่าใช้จ่ายเบ็ดเตล็ด">ค่าใช้จ่ายเบ็ดเตล็ดทั่วไป</option>
+            </select>
+          </div>
+          <div class="form-group mb-3">
+            <label>จำนวนเงิน (฿) *</label>
+            <input type="number" id="exp-amount" class="form-control form-control-lg font-bold" placeholder="0.00" required min="1">
+          </div>
+          <div class="form-group mb-3">
+            <label>วิธีชำระเงิน</label>
+            <select id="exp-payment-method" class="form-select">
+              <option value="cash">เงินสดในลิ้นชัก</option>
+              <option value="transfer">โอนเงินบัญชีร้าน</option>
+            </select>
+          </div>
+          <div class="form-group mb-3">
+            <label>หมายเหตุเพิ่มเติม</label>
+            <input type="text" id="exp-note" class="form-control" placeholder="เช่น แนบใบเสร็จร้านค้า...">
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" id="btn-cancel-expense">ยกเลิก</button>
+            <button type="submit" class="btn-primary btn-lg">💾 บันทึกรายจ่าย</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. USER / STAFF ADD/EDIT MODAL -->
+  <div class="modal-overlay" id="modal-user-form" style="display:none;">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <h2 id="modal-user-title">👥 เพิ่มพนักงานใหม่</h2>
+          <p>กำหนดสิทธิ์การใช้งาน รหัสผ่าน และรหัส PIN</p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-user-modal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="form-user">
+          <input type="hidden" id="user-edit-id">
+          <div class="form-group mb-3">
+            <label>ชื่อผู้ใช้งาน (Username) *</label>
+            <input type="text" id="user-username-input" class="form-control" required placeholder="เช่น tech_somchai">
+          </div>
+          <div class="form-group mb-3">
+            <label>ชื่อ-นามสกุล จริง *</label>
+            <input type="text" id="user-fullname-input" class="form-control" required placeholder="เช่น ช่างสมชาย ยอดฝีมือ">
+          </div>
+          <div class="form-group mb-3">
+            <label>บทบาท / สิทธิ์การใช้งาน *</label>
+            <select id="user-role-select" class="form-select" required>
+              <option value="Cashier">Cashier (พนักงานขายหน้าร้าน)</option>
+              <option value="Technician">Technician (ช่างผู้ตรวจซ่อม)</option>
+              <option value="Manager">Manager (ผู้จัดการร้าน)</option>
+              <option value="Admin">Admin (ผู้ดูแลระบบสูงสุด - แก้ไขได้ทุกอย่าง)</option>
+            </select>
+          </div>
+          <div class="form-group mb-3">
+            <label>ตำแหน่ง / ความชำนาญการ</label>
+            <input type="text" id="user-specialty-input" class="form-control" placeholder="เช่น ช่างเครื่องยนต์, ช่างแอร์, แคชเชียร์">
+          </div>
+          <div class="form-group mb-3">
+            <label>เบอร์โทรศัพท์</label>
+            <input type="text" id="user-phone-input" class="form-control" placeholder="08x-xxx-xxxx">
+          </div>
+          <div class="form-grid mb-3">
+            <div class="form-group">
+              <label>รหัสผ่านเข้าสู่ระบบ</label>
+              <input type="password" id="user-password-input" class="form-control" placeholder="เว้นว่างไว้หากไม่เปลี่ยน">
+            </div>
+            <div class="form-group">
+              <label>รหัส PIN ด่วน (4 หลัก)</label>
+              <input type="password" id="user-pin-input" class="form-control" maxlength="6" placeholder="เช่น 1234">
+            </div>
+          </div>
+          <div class="form-group mb-3">
+            <label class="checkbox-item">
+              <input type="checkbox" id="user-active-input" checked> ใช้งานบัญชีนี้ (Active)
+            </label>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" id="btn-cancel-user-modal">ยกเลิก</button>
+            <button type="submit" class="btn-primary btn-lg">💾 บันทึกข้อมูลพนักงาน</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. BARCODE PRICE LABELS PRINT MODAL -->
+  <div class="modal-overlay" id="modal-barcode-labels" style="display:none;">
+    <div class="modal-dialog modal-lg" style="max-width: 900px;">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <h2>🏷️ พิมพ์สติกเกอร์บาร์โค้ดติดสินค้าและอะไหล่ (Barcode Labels)</h2>
+          <p>พิมพ์สติกเกอร์ติดชั้นวางของ กล่องอะไหล่ หรือติดสินค้า</p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-barcode-modal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="receipt-size-toolbar">
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span>เลือกสินค้าที่จะพิมพ์สติกเกอร์:</span>
+            <select id="barcode-product-select" class="form-select" style="width:280px;">
+              <!-- Populated dynamically -->
+            </select>
+            <input type="number" id="barcode-label-copies" class="form-control" value="6" min="1" max="100" style="width:75px;" title="จำนวนดวง">
+            <button type="button" class="btn-primary btn-sm" id="btn-add-barcode-item">+ เพิ่ม</button>
+          </div>
+          <button type="button" class="btn-outline btn-xs text-danger" id="btn-clear-barcode-items">ล้างรายการ</button>
+        </div>
+
+        <div class="receipt-print-wrapper" style="background:#475569; padding: 16px; max-height: 480px;">
+          <div id="printable-barcode-sheet">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="btn-cancel-barcode-modal">ปิด</button>
+          <button type="button" class="btn-primary btn-lg" id="btn-do-print-barcodes">
+            🖨️ สั่งพิมพ์สติกเกอร์ (Print)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. CHECKOUT PAYMENT MODAL -->
+  <div class="modal-overlay" id="modal-payment" style="display:none;">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <h2>💳 ชำระเงิน (Checkout Payment)</h2>
+          <p>เลือกช่องทางชำระเงินและคำนวณเงินทอน</p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-payment">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="payment-amount-display">
+          <span>ยอดชำระสุทธิ</span>
+          <h1 id="pay-modal-grand-total">฿0.00</h1>
+        </div>
+
+        <!-- Payment Method Tabs -->
+        <div class="payment-tabs" id="payment-method-tabs">
+          <button type="button" class="pay-tab-btn active" data-method="cash">💵 เงินสด</button>
+          <button type="button" class="pay-tab-btn" data-method="promptpay">📱 พร้อมเพย์ QR</button>
+          <button type="button" class="pay-tab-btn" data-method="credit_card">💳 บัตรเครดิต</button>
+          <button type="button" class="pay-tab-btn" data-method="transfer">🏦 โอนเงิน</button>
+        </div>
+
+        <!-- Cash Payment Form -->
+        <div class="pay-method-panel active" id="panel-pay-cash">
+          <div class="form-group">
+            <label>รับเงินสดมา (Received Cash ฿)</label>
+            <input type="number" id="pay-cash-received" class="form-control form-control-lg text-center" placeholder="0.00">
+          </div>
+
+          <!-- Quick Cash Buttons -->
+          <div class="quick-cash-grid">
+            <button type="button" class="quick-cash-btn" data-val="exact">พอดีเป๊ะ</button>
+            <button type="button" class="quick-cash-btn" data-val="100">฿100</button>
+            <button type="button" class="quick-cash-btn" data-val="500">฿500</button>
+            <button type="button" class="quick-cash-btn" data-val="1000">฿1,000</button>
+          </div>
+
+          <div class="change-display-box">
+            <span>เงินทอน (Change):</span>
+            <h2 id="pay-cash-change" class="text-success">฿0.00</h2>
+          </div>
+        </div>
+
+        <!-- PromptPay QR Code Panel -->
+        <div class="pay-method-panel" id="panel-pay-promptpay" style="display:none;">
+          <div class="promptpay-qr-card">
+            <div class="qr-logo-row">
+              <span class="pp-logo-badge">Thai QR Payment | PromptPay</span>
+            </div>
+            <div id="promptpay-qr-box" class="qr-canvas-box" style="min-height:180px; min-width:180px; display:flex; justify-content:center; align-items:center; background:#ffffff; padding:10px; border-radius:8px; margin:10px auto; width:fit-content; box-shadow: 0 2px 6px rgba(0,0,0,0.06);">
+              <!-- Rendered via QRCode -->
+            </div>
+            <p class="qr-account-info">เบอร์พร้อมเพย์: <b id="pp-account-number">098-132-9124</b></p>
+            <p class="qr-amount-info">ยอดสแกนจ่าย: <b id="pp-amount-text" style="color:#2563eb; font-size:18px;">฿0.00</b></p>
+            <small class="text-muted">เมื่อลูกค้าโอนสำเร็จแล้ว กดปุ่ม "ยืนยันรับชำระเงิน"</small>
+          </div>
+        </div>
+
+        <!-- Credit Card Panel -->
+        <div class="pay-method-panel" id="panel-pay-credit_card" style="display:none;">
+          <div class="credit-card-panel-box">
+            <p class="text-center">รูดบัตรผ่านเครื่อง EDC ธนาคาร แล้วกดยืนยันการรับชำระ</p>
+          </div>
+        </div>
+
+        <!-- Transfer Panel -->
+        <div class="pay-method-panel" id="panel-pay-transfer" style="display:none;">
+          <div class="transfer-panel-box">
+            <p class="text-center">ตรวจสอบสลิปการโอนเงินเข้าบัญชีธนาคารของร้าน แล้วกดยืนยัน</p>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="btn-cancel-payment">ยกเลิก</button>
+          <button type="button" class="btn-success btn-lg" id="btn-confirm-payment">
+            ✅ ยืนยันรับชำระเงิน
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. RECEIPT & TAX INVOICE PRINT PREVIEW MODAL -->
+  <div class="modal-overlay" id="modal-receipt" style="display:none;">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <h2>🖨️ ใบเสร็จรับเงิน / ใบกำกับภาษี</h2>
+          <p>พร้อมสั่งพิมพ์เอกสารขนาด A5 หรือสลิปความร้อน</p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-receipt">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Size Selector Toolbar -->
+        <div class="receipt-size-toolbar">
+          <span>📐 รูปแบบเอกสารพิมพ์:</span>
+          <div class="receipt-size-picker" id="receipt-size-picker">
+            <button type="button" class="btn-size-toggle active" data-size="a5">📄 A5 มาตรฐาน</button>
+            <button type="button" class="btn-size-toggle" data-size="80mm">🖨️ Thermal 80mm</button>
+            <button type="button" class="btn-size-toggle" data-size="58mm">🧾 Thermal 58mm</button>
+          </div>
+        </div>
+
+        <!-- Print Template Container -->
+        <div class="receipt-print-wrapper" id="receipt-print-wrapper">
+          <div id="printable-thermal-receipt">
+            <!-- Rendered dynamically by receipt engine -->
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="btn-close-receipt-footer">เสร็จสิ้น</button>
+          <button type="button" class="btn-primary btn-lg" id="btn-print-receipt-action">
+            🖨️ สั่งพิมพ์เอกสาร (Print)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. PRINTABLE MONTHLY P&L STATEMENT MODAL -->
+  <div class="modal-overlay" id="modal-print-pnl" style="display:none;">
+    <div class="modal-dialog modal-lg" style="max-width: 960px;">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <h2>📊 รายงานสรุปงบการเงินและกำไรสุทธิประจำเดือน (A4)</h2>
+          <p>พร้อมพิมพ์รายงานสรุปผลประกอบการ</p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-pnl-modal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="receipt-print-wrapper" style="background:#475569; padding: 16px; max-height: 520px;">
+          <div id="printable-pnl-sheet">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="btn-cancel-pnl-modal">ปิด</button>
+          <button type="button" class="btn-primary btn-lg" id="btn-do-print-pnl">
+            🖨️ สั่งพิมพ์รายงานประจำเดือน (Print)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. PRINTABLE QUOTATION / INVOICE MODAL -->
+  <div class="modal-overlay" id="modal-print-doc" style="display:none;">
+    <div class="modal-dialog modal-lg" style="max-width: 860px;">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <h2 id="doc-print-modal-title">📄 พิมพ์เอกสารใบเสนอราคา / ใบแจ้งหนี้</h2>
+          <p>พร้อมสั่งพิมพ์ขนาด A5 หรือ A4</p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-doc-modal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="receipt-print-wrapper" style="background:#475569; padding: 16px; max-height: 520px;">
+          <div id="printable-quotation-sheet">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="btn-cancel-doc-modal">ปิด</button>
+          <button type="button" class="btn-primary btn-lg" id="btn-do-print-doc">
+            🖨️ สั่งพิมพ์เอกสาร (Print)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12. ADMIN EDIT PAST ORDER MODAL -->
+  <div class="modal-overlay" id="modal-admin-edit-order" style="display:none;">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <h2>✏️ แก้ไขข้อมูลบิลขาย (สิทธิ์ Admin)</h2>
+          <p id="admin-order-edit-subtitle">RC-xxxx | แก้ไขยอดหรือวิธีชำระ</p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-admin-edit-order">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="form-admin-edit-order">
+          <input type="hidden" id="admin-edit-order-id">
+          <div class="form-group mb-3">
+            <label>วิธีชำระเงิน</label>
+            <select id="admin-edit-order-method" class="form-select">
+              <option value="cash">เงินสด (Cash)</option>
+              <option value="promptpay">พร้อมเพย์ QR (PromptPay)</option>
+              <option value="credit_card">บัตรเครดิต (Credit Card)</option>
+              <option value="transfer">โอนเงินผ่านธนาคาร (Transfer)</option>
+            </select>
+          </div>
+          <div class="form-group mb-3">
+            <label>ส่วนลด (฿)</label>
+            <input type="number" id="admin-edit-order-discount" class="form-control" min="0">
+          </div>
+          <div class="form-group mb-3">
+            <label>ยอดชำระสุทธิ (Total ฿)</label>
+            <input type="number" id="admin-edit-order-total" class="form-control font-bold" min="0">
+          </div>
+          <div class="form-group mb-3">
+            <label>หมายเหตุการแก้ไข</label>
+            <input type="text" id="admin-edit-order-notes" class="form-control" placeholder="ระบุเหตุผลในการแก้ไขบิล...">
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" id="btn-cancel-admin-edit-order">ยกเลิก</button>
+            <button type="submit" class="btn-primary btn-lg">💾 บันทึกการแก้ไขบิล</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 13. INVENTORY AUDIT / STOCK CHECK SHEET PRINT MODAL -->
+  <div class="modal-overlay" id="modal-inventory-print" style="display:none;">
+    <div class="modal-dialog modal-lg" style="max-width: 960px;">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <h2>🖨️ ใบตรวจนับสต๊อกและรายงานสินค้าคงเหลือ (Inventory Audit Sheet)</h2>
+          <p>พิมพ์รายงานสินค้าและอะไหล่สำหรับเดินเช็คสต๊อกจริง หรือตรวจสอบยอดคงคลัง</p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-inventory-print">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="receipt-size-toolbar">
+          <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
+            <span>📋 ตัวเลือกการพิมพ์:</span>
+            <label class="checkbox-item" style="font-weight:600;">
+              <input type="checkbox" id="chk-include-count-box" checked> แสดงช่องเขียนจำนวนนับจริง (สำหรับเดินนับสต๊อก)
+            </label>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button type="button" class="btn-outline btn-xs" id="btn-filter-print-all">พิมพ์ทั้งหมด</button>
+            <button type="button" class="btn-outline btn-xs" id="btn-filter-print-low">เฉพาะของใกล้หมด</button>
+          </div>
+        </div>
+
+        <div class="receipt-print-wrapper" style="background: #475569; padding: 16px; max-height: 520px;">
+          <div id="printable-inventory-sheet" class="inventory-sheet-sheet">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="btn-close-inventory-print-footer">ปิด</button>
+          <button type="button" class="btn-primary btn-lg" id="btn-do-print-inventory">
+            🖨️ สั่งพิมพ์ใบตรวจนับสต๊อก (Print)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 14. ADD/EDIT PRODUCT MODAL -->
+  <div class="modal-overlay" id="modal-product" style="display:none;">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <h2 id="modal-product-title">➕ เพิ่มสินค้า / อะไหล่ใหม่</h2>
+          <p>กำหนดรหัสบาร์โค้ด SKU ราคาต้นทุน และราคาขาย</p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-product">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="form-product">
+          <input type="hidden" id="prod-id">
+
+          <div class="form-group mb-3">
+            <label>ชื่อสินค้า / อะไหล่ *</label>
+            <input type="text" id="prod-name" class="form-control" required placeholder="เช่น น้ำมันเครื่องสังเคราะห์ 5W-30">
+          </div>
+
+          <div class="form-grid mb-3">
+            <div class="form-group">
+              <label>รหัสบาร์โค้ด (Barcode) *</label>
+              <div class="input-with-action">
+                <input type="text" id="prod-barcode" class="form-control" required placeholder="เช่น 8851234001">
+                <button type="button" class="btn-secondary btn-sm" id="btn-prod-barcode-cam" title="สแกนบาร์โค้ดด้วยกล้อง">📷</button>
+                <button type="button" class="btn-secondary btn-sm" id="btn-gen-barcode" title="สุ่มรหัส">🎲</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>รหัส SKU *</label>
+              <input type="text" id="prod-sku" class="form-control" required placeholder="เช่น OIL-5W30-4L">
+            </div>
+          </div>
+
+          <div class="form-grid mb-3">
+            <div class="form-group">
+              <label>หมวดหมู่สินค้า</label>
+              <select id="prod-category" class="form-select">
+                <option value="หมวดของเหลวและสารหล่อลื่น">หมวดของเหลวและสารหล่อลื่น</option>
+                <option value="หมวดอะไหล่ยานยนต์">หมวดอะไหล่ยานยนต์</option>
+                <option value="หมวดอะไหล่เครื่องใช้ไฟฟ้า">หมวดอะไหล่เครื่องใช้ไฟฟ้า</option>
+                <option value="หมวดอุปกรณ์เบ็ดเตล็ด">หมวดอุปกรณ์เบ็ดเตล็ด</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>หน่วยนับ (Unit)</label>
+              <input type="text" id="prod-unit" class="form-control" value="ชิ้น" placeholder="เช่น แกลลอน, ชิ้น, ตัว">
+            </div>
+          </div>
+
+          <div class="form-grid mb-3">
+            <div class="form-group">
+              <label>ราคาต้นทุน (Cost Price ฿) *</label>
+              <input type="number" id="prod-cost" class="form-control" required step="any" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label>ราคาขายปลีก (Selling Price ฿) *</label>
+              <input type="number" id="prod-price" class="form-control font-bold" required step="any" placeholder="0.00">
+            </div>
+          </div>
+
+          <div class="form-grid mb-3">
+            <div class="form-group">
+              <label>จำนวนในสต๊อกเริ่มต้น</label>
+              <input type="number" id="prod-stock" class="form-control" value="10" min="0">
+            </div>
+            <div class="form-group">
+              <label>จุดเตือนสต๊อกขั้นต่ำ (Min Alert)</label>
+              <input type="number" id="prod-min-alert" class="form-control" value="5" min="0">
+            </div>
+          </div>
+
+          <div class="form-group mb-3">
+            <label class="checkbox-item">
+              <input type="checkbox" id="prod-is-part" checked> จัดเป็นอะไหล่สำหรับงานซ่อม (Repair Part)
+            </label>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" id="btn-cancel-product">ยกเลิก</button>
+            <button type="submit" class="btn-primary btn-lg">💾 บันทึกสินค้า</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 15. ADD/EDIT CUSTOMER MODAL -->
+  <div class="modal-overlay" id="modal-customer" style="display:none;">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <h2 id="modal-customer-title">👤 เพิ่มข้อมูลลูกค้าใหม่</h2>
+          <p>บันทึกประวัติการติดต่อและข้อมูลสำหรับออกใบกำกับภาษี</p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-customer">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="form-customer">
+          <input type="hidden" id="cust-id">
+          <div class="form-group mb-3">
+            <label>ชื่อลูกค้า / ชื่อบริษัท *</label>
+            <input type="text" id="cust-name" class="form-control" required placeholder="เช่น คุณวิทวัส ใจดี หรือ บจก. ขอนแก่นการค้า">
+          </div>
+          <div class="form-grid mb-3">
+            <div class="form-group">
+              <label>เบอร์โทรศัพท์ติดต่อ *</label>
+              <input type="text" id="cust-phone" class="form-control" required placeholder="เช่น 089-111-2233">
+            </div>
+            <div class="form-group">
+              <label>เลขประจำตัวผู้เสียภาษี (ถ้ามี)</label>
+              <input type="text" id="cust-tax-id" class="form-control" placeholder="13 หลัก">
+            </div>
+          </div>
+          <div class="form-group mb-3">
+            <label>ที่อยู่ลูกค้า / บริษัท</label>
+            <textarea id="cust-address" class="form-control" rows="2" placeholder="บ้านเลขที่, ถนน, ตำบล, อำเภอ, จังหวัด..."></textarea>
+          </div>
+          <div class="form-group mb-3">
+            <label>หมายเหตุ / ข้อมูลรถประจำตัว</label>
+            <input type="text" id="cust-notes" class="form-control" placeholder="เช่น ลูกค้าประจำ รถ Toyota Altis สีบรอนซ์">
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" id="btn-cancel-customer">ยกเลิก</button>
+            <button type="submit" class="btn-primary">💾 บันทึกลูกค้า</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 16. MANAGER PIN OVERRIDE MODAL -->
+  <div class="modal-overlay" id="modal-manager-pin" style="display:none;">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <h2>🔐 ยืนยันรหัส PIN ผู้จัดการ</h2>
+          <p id="pin-modal-reason">สำหรับอนุมัติการทำรายการสำคัญ</p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-pin">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="pin-input-group">
+          <input type="password" id="manager-pin-input" class="form-control form-control-lg text-center" maxlength="6" placeholder="••••" autofocus>
+        </div>
+        <p class="text-danger text-center mt-2" id="pin-error-msg" style="display:none;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="btn-cancel-pin">ยกเลิก</button>
+        <button type="button" class="btn-primary" id="btn-submit-pin">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 17. JOB ORDER INTAKE SLIP PRINT MODAL -->
+  <div class="modal-overlay" id="modal-job-slip" style="display:none;">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <h2>📄 ใบรับงาน / ใบส่งตรวจซ่อม (Job Card)</h2>
+          <p>พิมพ์มอบให้ลูกค้าเป็นหลักฐานการส่งเครื่อง/รถยนต์</p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-job-slip">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="receipt-print-wrapper">
+          <div id="job-slip-print-wrapper">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="btn-close-job-slip-footer">เสร็จสิ้น</button>
+          <button type="button" class="btn-primary btn-lg" id="btn-print-job-slip-action">
+            🖨️ สั่งพิมพ์ใบรับงาน (Print)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 18. CAMERA BARCODE SCANNER MODAL (FOR MOBILE PHONES & WEBCAM) -->
+  <div class="modal-overlay" id="modal-camera-scanner" style="display:none; z-index:99999;">
+    <div class="modal-dialog modal-md" style="max-width: 500px;">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <h2 id="camera-scanner-title">📷 สแกนบาร์โค้ดด้วยกล้อง (Camera Scanner)</h2>
+          <p id="camera-scanner-feedback">🎯 เล็งกรอบสี่เหลี่ยมไปที่บาร์โค้ดสินค้า</p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-camera-scanner">✕</button>
+      </div>
+
+      <div class="modal-body" style="padding: 16px;">
+        <!-- Camera Tools Toolbar -->
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+          <select id="camera-select-dropdown" class="form-select flex-1" style="font-size:12px;">
+            <!-- Available cameras -->
+          </select>
+          <button type="button" class="btn-outline btn-sm" id="btn-camera-torch" title="เปิด/ปิดไฟฉาย">
+            💡 ไฟฉาย
+          </button>
+        </div>
+
+        <!-- Viewport Container -->
+        <div class="camera-scanner-viewport-wrapper">
+          <div id="camera-reader-viewport" class="camera-reader-viewport"></div>
+          <div class="camera-laser-guideline"></div>
+          <div class="camera-scanner-corner top-left"></div>
+          <div class="camera-scanner-corner top-right"></div>
+          <div class="camera-scanner-corner bottom-left"></div>
+          <div class="camera-scanner-corner bottom-right"></div>
+        </div>
+
+        <!-- Fallback Manual Input -->
+        <div style="margin-top:14px;">
+          <label style="font-size:11.5px; color:#64748b; margin-bottom:4px; display:block;">หากกล้องอ่านไม่ชัด พิมพ์รหัสบาร์โค้ดได้ที่นี่:</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="camera-manual-barcode-input" class="form-control flex-1" placeholder="เช่น 8851234001...">
+            <button type="button" class="btn-primary btn-sm" id="btn-submit-manual-barcode">ตกลง</button>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="margin-top:14px; padding:8px 0 0 0;">
+          <button type="button" class="btn-secondary" id="btn-cancel-camera-scanner" style="width:100%;">
+            ปิดหน้าต่างกล้อง
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="js/api.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/receipt.js"></script>
+  <script src="js/scanner.js"></script>
+  <script src="js/pos.js"></script>
+  <script src="js/repairs.js"></script>
+  <script src="js/documents.js"></script>
+  <script src="js/inventory.js"></script>
+  <script src="js/crm.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

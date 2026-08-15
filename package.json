@@ -1,0 +1,14 @@
+{
+  "name": "auto-appliance-pos-repair-system",
+  "version": "1.0.0",
+  "description": "Comprehensive Auto & Appliance Workshop Repair Management, POS, Inventory, CRM and Settings System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}
