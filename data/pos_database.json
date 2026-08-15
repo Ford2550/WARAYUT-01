@@ -211,7 +211,7 @@
       "category": "หมวดอะไหล่ยานยนต์",
       "cost_price": 90,
       "selling_price": 180,
-      "stock_quantity": 37,
+      "stock_quantity": 35,
       "min_stock_alert": 10,
       "unit": "ลูก",
       "is_repair_part": 1
@@ -771,6 +771,46 @@
       "user_id": 1,
       "status": "completed",
       "notes": ""
+    },
+    {
+      "order_id": 11,
+      "receipt_no": "RC-20260815-0011",
+      "job_id": null,
+      "customer_id": null,
+      "sale_type": "retail",
+      "created_at": "2026-08-15T09:19:53.519Z",
+      "subtotal_amount": 180,
+      "discount_amount": 0,
+      "vat_rate": 7,
+      "vat_amount": 0,
+      "vat_type": "non_vat",
+      "total_amount": 180,
+      "payment_method": "cash",
+      "cash_received": 180,
+      "change_given": 0,
+      "user_id": 1,
+      "status": "completed",
+      "notes": ""
+    },
+    {
+      "order_id": 12,
+      "receipt_no": "RC-20260815-0012",
+      "job_id": null,
+      "customer_id": null,
+      "sale_type": "retail",
+      "created_at": "2026-08-15T09:19:53.578Z",
+      "subtotal_amount": 180,
+      "discount_amount": 0,
+      "vat_rate": 7,
+      "vat_amount": 0,
+      "vat_type": "non_vat",
+      "total_amount": 180,
+      "payment_method": "cash",
+      "cash_received": 180,
+      "change_given": 0,
+      "user_id": 1,
+      "status": "completed",
+      "notes": ""
     }
   ],
   "order_items": [
@@ -1059,6 +1099,28 @@
       "cost_price": 75,
       "unit_price": 250,
       "subtotal": 250
+    },
+    {
+      "item_id": 26,
+      "order_id": 11,
+      "product_id": 2,
+      "product_name": "ไส้กรองน้ำมันเครื่องแท้ (Toyota / Honda)",
+      "item_type": "part",
+      "quantity": 1,
+      "cost_price": 90,
+      "unit_price": 180,
+      "subtotal": 180
+    },
+    {
+      "item_id": 27,
+      "order_id": 12,
+      "product_id": 2,
+      "product_name": "ไส้กรองน้ำมันเครื่องแท้ (Toyota / Honda)",
+      "item_type": "part",
+      "quantity": 1,
+      "cost_price": 90,
+      "unit_price": 180,
+      "subtotal": 180
     }
   ],
   "expenses": [
